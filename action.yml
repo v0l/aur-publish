@@ -1,0 +1,35 @@
+name: Publish to the Arch User Repository
+description: Render a PKGBUILD from the release assets, write .SRCINFO and push the package to the AUR.
+inputs:
+  package:
+    description: AUR package name, for example my-app-bin.
+    required: true
+  template:
+    description: Path of the PKGBUILD template in the repository.
+    required: true
+  version:
+    description: Package version. Defaults to the tag without the leading v.
+    required: false
+    default: ""
+  x86_64-url:
+    description: URL of the x86_64 release asset.
+    required: true
+  aarch64-url:
+    description: URL of the aarch64 release asset.
+    required: true
+  ssh-key:
+    description: Private SSH key of the AUR account. When empty the step is skipped with a warning.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        INPUT_PACKAGE: ${{ inputs.package }}
+        INPUT_TEMPLATE: ${{ inputs.template }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_X86_64_URL: ${{ inputs.x86_64-url }}
+        INPUT_AARCH64_URL: ${{ inputs.aarch64-url }}
+        AUR_SSH_KEY: ${{ inputs.ssh-key }}
+      run: "${{ github.action_path }}/action.sh"
